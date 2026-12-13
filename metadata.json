@@ -1,0 +1,6 @@
+{
+  "name": "Portal Bersepadu PPPT IAB",
+  "description": "Single Sign-On Portal and Application Launcher for Pusat Pembangunan dan Pengurusan Teknologi (PPPT), Institut Aminuddin Baki.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
