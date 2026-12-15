@@ -26,35 +26,35 @@ export function getFirebaseAuthErrorMessage(error: unknown): string {
 
   switch (code) {
     case 'auth/invalid-email':
-      return 'The email address format is invalid. Please check and try again.';
+      return 'Format alamat e-mel tidak sah. Sila semak dan cuba lagi.';
     case 'auth/user-disabled':
-      return 'This account has been disabled. Please contact your administrator.';
+      return 'Akaun ini telah dinyahaktifkan. Sila hubungi pentadbir anda.';
     case 'auth/user-not-found':
     case 'auth/wrong-password':
     case 'auth/invalid-credential':
-      return 'Incorrect email or password. Please verify your credentials and try again.';
+      return 'E-mel atau kata laluan tidak tepat. Sila semak kelayakan anda dan cuba lagi.';
     case 'auth/too-many-requests':
-      return 'Too many unsuccessful sign-in attempts. Please wait a moment and try again.';
+      return 'Terlalu banyak percubaan log masuk yang gagal. Sila tunggu sebentar dan cuba lagi.';
     case 'auth/network-request-failed':
-      return 'Network error detected. Please check your internet connection.';
+      return 'Ralat rangkaian dikesan. Sila semak sambungan internet anda.';
     case 'auth/popup-closed-by-user':
-      return 'Google sign-in popup was closed before completion.';
+      return 'Tetingkap log masuk Google telah ditutup sebelum selesai.';
     case 'auth/popup-blocked':
-      return 'Sign-in popup was blocked by your browser. Please allow popups for this site.';
+      return 'Tetingkap log masuk disekat oleh pelayar anda. Sila benarkan pop-up untuk laman ini.';
     case 'auth/cancelled-popup-request':
-      return 'Sign-in request was cancelled. Please try again.';
+      return 'Permintaan log masuk telah dibatalkan. Sila cuba lagi.';
     case 'auth/account-exists-with-different-credential':
-      return 'An account already exists with this email using a different sign-in method.';
+      return 'Akaun dengan e-mel ini sudah wujud menggunakan kaedah log masuk yang berbeza.';
     case 'auth/unauthorized-domain': {
       const host = typeof window !== 'undefined' ? window.location.hostname : '';
       return host
-        ? `Domain "${host}" is not authorized for Firebase authentication. Add it in Firebase Console → Authentication → Settings → Authorized domains.`
-        : 'This domain is not authorized for Firebase authentication. Add it in Firebase Console → Authentication → Settings → Authorized domains.';
+        ? `Domain "${host}" tidak dibenarkan untuk pengesahan Firebase. Sila tambahkannya di Firebase Console → Authentication → Settings → Authorized domains.`
+        : 'Domain ini tidak dibenarkan untuk pengesahan Firebase. Sila tambahkannya di Firebase Console → Authentication → Settings → Authorized domains.';
     }
     default:
       if (error instanceof Error && error.message) {
         return error.message;
       }
-      return 'Authentication failed. Please try again.';
+      return 'Pengesahan gagal. Sila cuba lagi.';
   }
 }

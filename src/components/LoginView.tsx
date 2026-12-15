@@ -4,13 +4,16 @@ import {
   signInWithEmailAndPassword,
   signInWithPopup,
 } from 'firebase/auth';
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
 import { auth, getFirebaseAuthErrorMessage, googleProvider } from '../lib/firebase';
+
+const LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/LOGO-KPM_UNIT-26-IAB_65e0c250.png`;
 
 export function LoginView() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [logoError, setLogoError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
   const [isResettingPassword, setIsResettingPassword] = useState(false);
@@ -26,7 +29,7 @@ export function LoginView() {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
-      setErrorMessage('Please enter both your email address and password.');
+      setErrorMessage('Sila masukkan alamat e-mel dan kata laluan anda.');
       return;
     }
 
@@ -60,7 +63,7 @@ export function LoginView() {
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
-      setErrorMessage('Please enter your email address above before requesting a password reset.');
+      setErrorMessage('Sila masukkan alamat e-mel anda sebelum memohon tetapan semula kata laluan.');
       return;
     }
 
@@ -68,7 +71,7 @@ export function LoginView() {
     try {
       await sendPasswordResetEmail(auth, trimmedEmail);
       setResetMessage(
-        `A password reset link has been sent to ${trimmedEmail}. Please check your inbox.`
+        `Pautan tetapan semula kata laluan telah dihantar ke ${trimmedEmail}. Sila semak peti masuk anda.`
       );
     } catch (error) {
       setErrorMessage(getFirebaseAuthErrorMessage(error));
@@ -81,15 +84,23 @@ export function LoginView() {
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center px-4 py-10 sm:px-6 lg:px-8">
       <div className="w-full max-w-[480px] mx-auto">
         <div className="bg-white border border-slate-200 rounded-xl shadow-xs p-6 sm:p-8">
-          <div className="mb-6">
-            <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-[#0F294A] text-white mb-4">
-              <ShieldCheck className="w-5 h-5" aria-hidden="true" />
-            </div>
-            <h1 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug text-balance">
+          <div className="mb-6 text-center">
+            {!logoError && (
+              <div className="mb-5 flex justify-center">
+                <img
+                  src={LOGO_URL}
+                  alt="Logo Kementerian Pendidikan - Institut Aminuddin Baki"
+                  referrerPolicy="no-referrer"
+                  onError={() => setLogoError(true)}
+                  className="h-24 sm:h-28 w-auto object-contain"
+                />
+              </div>
+            )}
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug text-balance text-center">
               LANDING PAGE - APLIKASI BERSEPADU PUSAT PEMBANGUNAN DAN PENGURUSAN TEKNOLOGI (PPPT), INSTITUT AMINUDDIN BAKI
             </h1>
-            <p className="mt-2 text-sm text-slate-600">
-              Sign in with your institutional account to access integrated PPPT applications.
+            <p className="mt-2 text-sm text-slate-600 text-center">
+              Log masuk menggunakan akaun institusi anda untuk mengakses aplikasi bersepadu PPPT.
             </p>
           </div>
 
@@ -112,102 +123,6 @@ export function LoginView() {
               <span>{resetMessage}</span>
             </div>
           )}
-
-          <form onSubmit={handleEmailSignIn} className="space-y-4" noValidate>
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail
-                  className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={isBusy}
-                  placeholder="nama@moe-dl.edu.my"
-                  className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F294A] focus:ring-2 focus:ring-[#0F294A]/15 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-                  Password
-                </label>
-                <button
-                  type="button"
-                  onClick={handleForgotPassword}
-                  disabled={isBusy}
-                  className="text-xs font-medium text-[#0F294A] hover:text-[#1E4B85] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F294A] rounded-xs disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {isResettingPassword ? 'Sending reset link...' : 'Forgot Password?'}
-                </button>
-              </div>
-              <div className="relative">
-                <Lock
-                  className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isBusy}
-                  placeholder="Enter your password"
-                  className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F294A] focus:ring-2 focus:ring-[#0F294A]/15 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F294A] rounded-xs cursor-pointer"
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="w-4 h-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={isBusy}
-              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#163863] active:bg-[#0B1F38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F294A] disabled:opacity-60 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  <span>Signing In...</span>
-                </>
-              ) : (
-                <span>Sign In</span>
-              )}
-            </button>
-          </form>
-
-          <div className="relative my-5">
-            <div className="absolute inset-0 flex items-center" aria-hidden="true">
-              <div className="w-full border-t border-slate-200" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-white px-3 text-slate-500">or</span>
-            </div>
-          </div>
 
           <button
             type="button"
@@ -237,8 +152,104 @@ export function LoginView() {
                 />
               </svg>
             )}
-            <span>{isGoogleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
+            <span>{isGoogleLoading ? 'Menghubungkan ke Google...' : 'Teruskan dengan Google'}</span>
           </button>
+
+          <div className="relative my-5">
+            <div className="absolute inset-0 flex items-center" aria-hidden="true">
+              <div className="w-full border-t border-slate-200" />
+            </div>
+            <div className="relative flex justify-center text-xs">
+              <span className="bg-white px-3 text-slate-500">atau</span>
+            </div>
+          </div>
+
+          <form onSubmit={handleEmailSignIn} className="space-y-4" noValidate>
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
+                Alamat E-mel
+              </label>
+              <div className="relative">
+                <Mail
+                  className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={isBusy}
+                  placeholder="nama@moe-dl.edu.my"
+                  className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F294A] focus:ring-2 focus:ring-[#0F294A]/15 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+                  Kata Laluan
+                </label>
+                <button
+                  type="button"
+                  onClick={handleForgotPassword}
+                  disabled={isBusy}
+                  className="text-xs font-medium text-[#0F294A] hover:text-[#1E4B85] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F294A] rounded-xs disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {isResettingPassword ? 'Menghantar pautan...' : 'Lupa Kata Laluan?'}
+                </button>
+              </div>
+              <div className="relative">
+                <Lock
+                  className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  id="password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={isBusy}
+                  placeholder="Masukkan kata laluan anda"
+                  className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F294A] focus:ring-2 focus:ring-[#0F294A]/15 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Sembunyikan kata laluan' : 'Tunjukkan kata laluan'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F294A] rounded-xs cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="w-4 h-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isBusy}
+              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#163863] active:bg-[#0B1F38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F294A] disabled:opacity-60 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>Sedang log masuk...</span>
+                </>
+              ) : (
+                <span>Log Masuk</span>
+              )}
+            </button>
+          </form>
         </div>
 
         <p className="mt-5 text-center text-xs text-slate-500">

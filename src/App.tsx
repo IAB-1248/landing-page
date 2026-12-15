@@ -50,7 +50,7 @@ export default function App() {
       <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4">
         <div className="flex items-center gap-2.5 text-sm font-medium text-slate-600">
           <Loader2 className="w-4 h-4 animate-spin text-[#0F294A]" aria-hidden="true" />
-          <span>Loading session...</span>
+          <span>Memuatkan sesi...</span>
         </div>
       </div>
     );
