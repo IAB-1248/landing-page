@@ -4,17 +4,23 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import { Loader2 } from 'lucide-react';
 import { DashboardView, ServerStatus } from './components/DashboardView';
 import { LoginView } from './components/LoginView';
-import { auth } from './lib/firebase';
+import {
+  auth,
+  getUnauthorizedGoogleDomainMessage,
+  isAllowedGoogleEmail,
+  isGoogleOnlyUser,
+} from './lib/firebase';
 
 const RENDER_HEALTH_URL = 'https://dashboard-staff-h4bz.onrender.com/health';
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [serverStatus, setServerStatus] = useState<ServerStatus>('waking');
 
   const wakeRenderServer = useCallback(async () => {
@@ -35,9 +41,21 @@ export default function App() {
     void wakeRenderServer();
   }, [wakeRenderServer]);
 
-  // Listen for Firebase authentication state changes
+  // Listen for Firebase authentication state changes and enforce allowed Google domain
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      if (
+        currentUser &&
+        isGoogleOnlyUser(currentUser) &&
+        !isAllowedGoogleEmail(currentUser.email)
+      ) {
+        setAuthError(getUnauthorizedGoogleDomainMessage(currentUser.email));
+        setUser(null);
+        setAuthLoading(false);
+        void signOut(auth);
+        return;
+      }
+
       setUser(currentUser);
       setAuthLoading(false);
     });
@@ -57,7 +75,12 @@ export default function App() {
   }
 
   if (!user) {
-    return <LoginView />;
+    return (
+      <LoginView
+        externalError={authError}
+        onClearExternalError={() => setAuthError(null)}
+      />
+    );
   }
 
   return (

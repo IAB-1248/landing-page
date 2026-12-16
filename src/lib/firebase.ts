@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, User } from 'firebase/auth';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCoU84RAje7QkZbcc3hhfQ1_PWbMWx9Zh8',
@@ -10,13 +10,39 @@ const firebaseConfig = {
   appId: '1:925608566552:web:a6ad8bfd4d52bb2eae886d',
 };
 
+export const ALLOWED_GOOGLE_DOMAINS = ['iab.moe.gov.my'] as const;
+
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 
 googleProvider.setCustomParameters({
   prompt: 'select_account',
+  hd: ALLOWED_GOOGLE_DOMAINS[0],
 });
+
+export function isAllowedGoogleEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  const atIndex = normalized.lastIndexOf('@');
+  if (atIndex === -1) return false;
+  const domain = normalized.slice(atIndex + 1);
+  return ALLOWED_GOOGLE_DOMAINS.some((allowed) => domain === allowed.toLowerCase());
+}
+
+export function isGoogleOnlyUser(user: User): boolean {
+  const hasGoogle = user.providerData.some((p) => p.providerId === 'google.com');
+  const hasPassword = user.providerData.some((p) => p.providerId === 'password');
+  return hasGoogle && !hasPassword;
+}
+
+export function getUnauthorizedGoogleDomainMessage(email: string | null | undefined): string {
+  const allowedList = ALLOWED_GOOGLE_DOMAINS.map((d) => `@${d}`).join(', ');
+  if (email) {
+    return `Akses ditolak untuk ${email}. Hanya akaun Google dengan domain ${allowedList} dibenarkan log masuk.`;
+  }
+  return `Akses ditolak. Hanya akaun Google dengan domain ${allowedList} dibenarkan log masuk.`;
+}
 
 export function getFirebaseAuthErrorMessage(error: unknown): string {
   const code =

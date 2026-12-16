@@ -3,13 +3,25 @@ import {
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signOut,
 } from 'firebase/auth';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
-import { auth, getFirebaseAuthErrorMessage, googleProvider } from '../lib/firebase';
+import {
+  auth,
+  getFirebaseAuthErrorMessage,
+  getUnauthorizedGoogleDomainMessage,
+  googleProvider,
+  isAllowedGoogleEmail,
+} from '../lib/firebase';
 
 const LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/LOGO-KPM_UNIT-26-IAB_65e0c250.png`;
 
-export function LoginView() {
+interface LoginViewProps {
+  externalError?: string | null;
+  onClearExternalError?: () => void;
+}
+
+export function LoginView({ externalError = null, onClearExternalError }: LoginViewProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -21,11 +33,17 @@ export function LoginView() {
   const [resetMessage, setResetMessage] = useState<string | null>(null);
 
   const isBusy = isSubmitting || isGoogleLoading || isResettingPassword;
+  const displayedError = errorMessage ?? externalError;
+
+  function clearMessages() {
+    setErrorMessage(null);
+    setResetMessage(null);
+    onClearExternalError?.();
+  }
 
   async function handleEmailSignIn(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setErrorMessage(null);
-    setResetMessage(null);
+    clearMessages();
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
@@ -44,12 +62,16 @@ export function LoginView() {
   }
 
   async function handleGoogleSignIn() {
-    setErrorMessage(null);
-    setResetMessage(null);
+    clearMessages();
     setIsGoogleLoading(true);
 
     try {
-      await signInWithPopup(auth, googleProvider);
+      const credential = await signInWithPopup(auth, googleProvider);
+      if (!isAllowedGoogleEmail(credential.user.email)) {
+        const message = getUnauthorizedGoogleDomainMessage(credential.user.email);
+        await signOut(auth);
+        setErrorMessage(message);
+      }
     } catch (error) {
       setErrorMessage(getFirebaseAuthErrorMessage(error));
     } finally {
@@ -58,8 +80,7 @@ export function LoginView() {
   }
 
   async function handleForgotPassword() {
-    setErrorMessage(null);
-    setResetMessage(null);
+    clearMessages();
 
     const trimmedEmail = email.trim();
     if (!trimmedEmail) {
@@ -97,20 +118,20 @@ export function LoginView() {
               </div>
             )}
             <h1 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug text-balance text-center">
-              LANDING PAGE - APLIKASI BERSEPADU PUSAT PEMBANGUNAN DAN PENGURUSAN TEKNOLOGI (PPPT), INSTITUT AMINUDDIN BAKI
+              LANDING PAGE - APLIKASI BERSEPADU PUSAT PEMBANGUNAN DAN PENGURUSAN TEKNOLOGI (PPPT)
             </h1>
             <p className="mt-2 text-sm text-slate-600 text-center">
               Log masuk menggunakan akaun institusi anda untuk mengakses aplikasi bersepadu PPPT.
             </p>
           </div>
 
-          {errorMessage && (
+          {displayedError && (
             <div
               role="alert"
               className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3 text-sm text-red-800"
             >
               <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
-              <span>{errorMessage}</span>
+              <span>{displayedError}</span>
             </div>
           )}
 
@@ -155,6 +176,10 @@ export function LoginView() {
             <span>{isGoogleLoading ? 'Menghubungkan ke Google...' : 'Teruskan dengan Google'}</span>
           </button>
 
+          <p className="mt-2 text-center text-xs text-slate-500">
+            Hanya e-mel berdomain <span className="font-medium text-slate-700">@iab.moe.gov.my</span> dibenarkan.
+          </p>
+
           <div className="relative my-5">
             <div className="absolute inset-0 flex items-center" aria-hidden="true">
               <div className="w-full border-t border-slate-200" />
@@ -183,7 +208,7 @@ export function LoginView() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={isBusy}
-                  placeholder="nama@moe-dl.edu.my"
+                  placeholder="nama@iab.moe.gov.my"
                   className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F294A] focus:ring-2 focus:ring-[#0F294A]/15 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
                 />
               </div>
