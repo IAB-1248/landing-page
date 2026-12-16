@@ -11,6 +11,8 @@ import { auth } from '../lib/firebase';
 
 export type ServerStatus = 'waking' | 'ready' | 'error';
 
+const LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/LOGO-KPM_UNIT-26-IAB_65e0c250.png`;
+
 interface DashboardViewProps {
   user: User;
   serverStatus: ServerStatus;
@@ -23,6 +25,7 @@ export function DashboardView({
   onRefreshServer,
 }: DashboardViewProps) {
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [logoError, setLogoError] = useState(false);
 
   async function handleSignOut() {
     setIsSigningOut(true);
@@ -63,14 +66,22 @@ export function DashboardView({
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         <div className="mb-8">
-          <p className="text-xs sm:text-sm text-slate-500 mb-1.5">
-            Pusat Pembangunan dan Pengurusan Teknologi · Institut Aminuddin Baki
-          </p>
-          <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-2">
-            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight text-balance">
+          <div className="flex flex-col items-center gap-4">
+            {!logoError && (
+              <div className="flex justify-center w-full">
+                <img
+                  src={LOGO_URL}
+                  alt="Logo Kementerian Pendidikan - Institut Aminuddin Baki"
+                  referrerPolicy="no-referrer"
+                  onError={() => setLogoError(true)}
+                  className="h-28 sm:h-32 w-auto max-w-full object-contain"
+                />
+              </div>
+            )}
+            <h1 className="w-full text-center text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight text-balance">
               Pelancar Aplikasi
             </h1>
-            <p className="sm:hidden text-xs text-slate-600 truncate">
+            <p className="sm:hidden text-xs text-slate-600 text-center truncate max-w-full">
               Log masuk sebagai {user.email}
             </p>
           </div>
@@ -136,11 +147,11 @@ export function DashboardView({
                 </div>
               </div>
 
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug text-balance uppercase">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug text-balance uppercase text-center">
                 PORTAL PENGURUSAN MODAL INSAN DAN KEPAKARAN
               </h2>
 
-              <p className="mt-3 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+              <p className="mt-3 text-sm sm:text-[15px] text-slate-700 leading-relaxed text-justify">
                 Platform bersepadu untuk mengurus profil, kompetensi, kepakaran, sumbangan dan penglibatan pegawai bagi menyokong pembangunan modal insan serta perancangan strategik organisasi berasaskan data.
               </p>
             </div>
@@ -178,11 +189,11 @@ export function DashboardView({
                 </div>
               </div>
 
-              <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug text-balance uppercase">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug text-balance uppercase text-center">
                 PORTAL MAKLUMAT PROGRAM IAB
               </h2>
 
-              <p className="mt-3 text-sm sm:text-[15px] text-slate-700 leading-relaxed">
+              <p className="mt-3 text-sm sm:text-[15px] text-slate-700 leading-relaxed text-justify">
                 Platform bersepadu untuk mengurus, menyimpan dan mengakses maklumat program IAB, termasuk perancangan, pelaksanaan, penyertaan, dokumentasi serta analisis program bagi menyokong pemantauan dan penilaian keberkesanan.
               </p>
             </div>
