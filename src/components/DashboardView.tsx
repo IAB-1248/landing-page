@@ -12,6 +12,17 @@ import { auth } from '../lib/firebase';
 export type ServerStatus = 'waking' | 'ready' | 'error';
 
 const LOGO_URL = `${import.meta.env.BASE_URL}assets/aistudio/LOGO-KPM_UNIT-26-IAB_65e0c250.png`;
+const RENDER_APP_URL = 'https://dashboard-staff-h4bz.onrender.com';
+const PROGRAM_APP_URL = 'https://iab-bandarenstek01.github.io/dashboard-pppt2027';
+
+function buildLaunchUrl(baseUrl: string, email: string | null): string {
+  const url = new URL(baseUrl);
+  if (email) {
+    url.searchParams.set('email', email);
+    url.searchParams.set('login_hint', email);
+  }
+  return url.toString();
+}
 
 interface DashboardViewProps {
   user: User;
@@ -158,7 +169,7 @@ export function DashboardView({
 
             <div className="mt-8 pt-5 border-t border-blue-200/80 flex items-center justify-end">
               <a
-                href="https://dashboard-staff-h4bz.onrender.com"
+                href={buildLaunchUrl(RENDER_APP_URL, user.email)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group/btn inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 ease-out hover:bg-blue-700 hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F294A] whitespace-nowrap shrink-0"
@@ -200,7 +211,7 @@ export function DashboardView({
 
             <div className="mt-8 pt-5 border-t border-yellow-200/80 flex items-center justify-end">
               <a
-                href="https://iab-bandarenstek01.github.io/dashboard-pppt2027"
+                href={buildLaunchUrl(PROGRAM_APP_URL, user.email)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group/btn inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 ease-out hover:bg-amber-600 hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F294A] whitespace-nowrap shrink-0"

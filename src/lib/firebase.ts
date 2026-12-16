@@ -11,6 +11,7 @@ const firebaseConfig = {
 };
 
 export const ALLOWED_GOOGLE_DOMAINS = ['iab.moe.gov.my'] as const;
+export const ALLOWED_GOOGLE_EMAILS = ['iab-1248@moe-dl.edu.my'] as const;
 
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
@@ -18,12 +19,14 @@ export const googleProvider = new GoogleAuthProvider();
 
 googleProvider.setCustomParameters({
   prompt: 'select_account',
-  hd: ALLOWED_GOOGLE_DOMAINS[0],
 });
 
 export function isAllowedGoogleEmail(email: string | null | undefined): boolean {
   if (!email) return false;
   const normalized = email.trim().toLowerCase();
+  if (ALLOWED_GOOGLE_EMAILS.some((allowed) => normalized === allowed.toLowerCase())) {
+    return true;
+  }
   const atIndex = normalized.lastIndexOf('@');
   if (atIndex === -1) return false;
   const domain = normalized.slice(atIndex + 1);

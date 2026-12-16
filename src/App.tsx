@@ -10,7 +10,6 @@ import { DashboardView, ServerStatus } from './components/DashboardView';
 import { LoginView } from './components/LoginView';
 import {
   auth,
-  getUnauthorizedGoogleDomainMessage,
   isAllowedGoogleEmail,
   isGoogleOnlyUser,
 } from './lib/firebase';
@@ -20,7 +19,7 @@ const RENDER_HEALTH_URL = 'https://dashboard-staff-h4bz.onrender.com/health';
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const [unauthorizedEmail, setUnauthorizedEmail] = useState<string | null>(null);
   const [serverStatus, setServerStatus] = useState<ServerStatus>('waking');
 
   const wakeRenderServer = useCallback(async () => {
@@ -49,7 +48,7 @@ export default function App() {
         isGoogleOnlyUser(currentUser) &&
         !isAllowedGoogleEmail(currentUser.email)
       ) {
-        setAuthError(getUnauthorizedGoogleDomainMessage(currentUser.email));
+        setUnauthorizedEmail(currentUser.email ?? '');
         setUser(null);
         setAuthLoading(false);
         void signOut(auth);
@@ -77,8 +76,9 @@ export default function App() {
   if (!user) {
     return (
       <LoginView
-        externalError={authError}
-        onClearExternalError={() => setAuthError(null)}
+        unauthorizedEmail={unauthorizedEmail}
+        onUnauthorizedEmail={(rejectedEmail) => setUnauthorizedEmail(rejectedEmail)}
+        onClearUnauthorizedEmail={() => setUnauthorizedEmail(null)}
       />
     );
   }
