@@ -206,101 +206,103 @@ export function LoginView({
             Hanya e-mel berdomain <span className="font-medium text-slate-700">@iab.moe.gov.my</span> dibenarkan.
           </p>
 
-          <div className="relative my-5">
-            <div className="absolute inset-0 flex items-center" aria-hidden="true">
-              <div className="w-full border-t border-slate-200" />
-            </div>
-            <div className="relative flex justify-center text-xs">
-              <span className="bg-white px-3 text-slate-500">atau</span>
-            </div>
-          </div>
-
-          <form onSubmit={handleEmailSignIn} className="space-y-4" noValidate>
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
-                Alamat E-mel
-              </label>
-              <div className="relative">
-                <Mail
-                  className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={isBusy}
-                  placeholder="nama@iab.moe.gov.my"
-                  className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F294A] focus:ring-2 focus:ring-[#0F294A]/15 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
-                />
+          <div className="hidden" aria-hidden="true">
+            <div className="relative my-5">
+              <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                <div className="w-full border-t border-slate-200" />
+              </div>
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-white px-3 text-slate-500">atau</span>
               </div>
             </div>
 
-            <div>
-              <div className="flex items-center justify-between gap-2 mb-1.5">
-                <label htmlFor="password" className="block text-sm font-medium text-slate-700">
-                  Kata Laluan
+            <form onSubmit={handleEmailSignIn} className="space-y-4" noValidate>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
+                  Alamat E-mel
                 </label>
-                <button
-                  type="button"
-                  onClick={handleForgotPassword}
-                  disabled={isBusy}
-                  className="text-xs font-medium text-[#0F294A] hover:text-[#1E4B85] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F294A] rounded-xs disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  {isResettingPassword ? 'Menghantar pautan...' : 'Lupa Kata Laluan?'}
-                </button>
+                <div className="relative">
+                  <Mail
+                    className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={isBusy}
+                    placeholder="nama@iab.moe.gov.my"
+                    className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F294A] focus:ring-2 focus:ring-[#0F294A]/15 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
+                  />
+                </div>
               </div>
-              <div className="relative">
-                <Lock
-                  className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                  aria-hidden="true"
-                />
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isBusy}
-                  placeholder="Masukkan kata laluan anda"
-                  className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F294A] focus:ring-2 focus:ring-[#0F294A]/15 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? 'Sembunyikan kata laluan' : 'Tunjukkan kata laluan'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F294A] rounded-xs cursor-pointer"
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-4 h-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="w-4 h-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </div>
 
-            <button
-              type="submit"
-              disabled={isBusy}
-              className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#163863] active:bg-[#0B1F38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F294A] disabled:opacity-60 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  <span>Sedang log masuk...</span>
-                </>
-              ) : (
-                <span>Log Masuk</span>
-              )}
-            </button>
-          </form>
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+                    Kata Laluan
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleForgotPassword}
+                    disabled={isBusy}
+                    className="text-xs font-medium text-[#0F294A] hover:text-[#1E4B85] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F294A] rounded-xs disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {isResettingPassword ? 'Menghantar pautan...' : 'Lupa Kata Laluan?'}
+                  </button>
+                </div>
+                <div className="relative">
+                  <Lock
+                    className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={isBusy}
+                    placeholder="Masukkan kata laluan anda"
+                    className="w-full rounded-lg border border-slate-300 bg-white pl-10 pr-10 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#0F294A] focus:ring-2 focus:ring-[#0F294A]/15 disabled:bg-slate-50 disabled:text-slate-500 transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Sembunyikan kata laluan' : 'Tunjukkan kata laluan'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F294A] rounded-xs cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <Eye className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={isBusy}
+                className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#163863] active:bg-[#0B1F38] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F294A] disabled:opacity-60 disabled:cursor-not-allowed transition-colors whitespace-nowrap cursor-pointer"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                    <span>Sedang log masuk...</span>
+                  </>
+                ) : (
+                  <span>Log Masuk</span>
+                )}
+              </button>
+            </form>
+          </div>
         </div>
 
         <p className="mt-5 text-center text-xs text-slate-500">

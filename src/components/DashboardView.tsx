@@ -168,18 +168,31 @@ export function DashboardView({
             </div>
 
             <div className="mt-8 pt-5 border-t border-blue-200/80 flex items-center justify-end">
-              <a
-                href={buildLaunchUrl(RENDER_APP_URL, user.email)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group/btn inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 ease-out hover:bg-blue-700 hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F294A] whitespace-nowrap shrink-0"
-              >
-                <span>Lancarkan Aplikasi</span>
-                <ExternalLink
-                  className="w-4 h-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
-                  aria-hidden="true"
-                />
-              </a>
+              {serverStatus === 'ready' ? (
+                <a
+                  href={buildLaunchUrl(RENDER_APP_URL, user.email)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group/btn inline-flex items-center justify-center gap-2 rounded-lg bg-[#0F294A] px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition-all duration-200 ease-out hover:bg-blue-700 hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-md active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0F294A] whitespace-nowrap shrink-0"
+                >
+                  <span>Lancarkan Aplikasi</span>
+                  <ExternalLink
+                    className="w-4 h-4 transition-transform duration-200 ease-out group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  title="Sila tunggu sehingga status pelayan Sedia"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-500 cursor-not-allowed whitespace-nowrap shrink-0"
+                >
+                  <span>Lancarkan Aplikasi</span>
+                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                </button>
+              )}
             </div>
           </article>
 
